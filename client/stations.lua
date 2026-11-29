@@ -10,10 +10,10 @@ local blips = {}         -- stationId -> handle
 local WC = Whip.core   -- guarded: false, why while whip_core is not up
 
 local ICON = { duty = 'timer', armory = 'store', locker = 'bag', garage = 'garage', helipad = 'car', boatdock = 'car',
-    impound = 'garage', hospital = 'info', court_clerk = 'info', courtroom = 'info', chambers = 'info', da_office = 'info', pd_office = 'info' }
+    impound = 'garage', hospital = 'info', court_clerk = 'info', courtroom = 'info', chambers = 'info', da_office = 'info', pd_office = 'info', dmv = 'info' }
 local VERB = { duty = 'Clock on / off', armory = 'Armory', locker = 'Locker', garage = 'Vehicles', helipad = 'Helicopters',
     boatdock = 'Boats', impound = 'Impound', hospital = 'Check in', court_clerk = 'Court clerk', courtroom = 'Courtroom',
-    chambers = "Judge's chambers", da_office = "District Attorney", pd_office = 'Public defender' }
+    chambers = "Judge's chambers", da_office = "District Attorney", pd_office = 'Public defender', dmv = 'DMV: driver licenses' }
 
 local function S() return Config.Stations or {} end
 local function orgNames(st)
@@ -52,7 +52,7 @@ local function makePed(st, s)
     SetPedCanBeTargetted(ped, false)
     if s.type == 'duty' or s.type == 'hospital' or s.type == 'impound' then
         TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_CLIPBOARD', 0, true)
-    elseif s.type == 'court_clerk' or s.type == 'da_office' or s.type == 'chambers' then
+    elseif s.type == 'court_clerk' or s.type == 'da_office' or s.type == 'chambers' or s.type == 'dmv' then
         TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_CLIPBOARD', 0, true)
     elseif s.type == 'armory' or s.type == 'courtroom' or s.type == 'pd_office' then
         TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_GUARD_STAND', 0, true)
@@ -114,6 +114,12 @@ local function portal(o)
     local ok, why = pcall(function() exports.es_mdt:OpenPortal(o) end)
     if not ok then WC:Notify('The court is closed right now', 'error') end
 end
+--- 0.7.0: the DMV desk opens es_mdt's DMV screen (es_mdt checks the desk is real and the player is at it)
+local function dmv(st, s)
+    if not mdtUp() then return WC:Notify('The DMV is closed (es_mdt is not running)', 'error') end
+    local ok = pcall(function() exports.es_mdt:OpenDmv({ station = st.id, spot = s.id }) end)
+    if not ok then WC:Notify('The DMV is closed right now (es_mdt 2.6.0+ is needed)', 'error') end
+end
 local function tablet()
     if not mdtUp() then return WC:Notify('The DOJ tablet is not available (es_mdt is not running)', 'error') end
     pcall(function() exports.es_mdt:OpenTablet() end)
@@ -163,6 +169,7 @@ local function addActions()
                     }
                     if s.type == 'armory' then def.require.onDuty = true end
                     if T.doj then def.options = dojOptions(st, s) def.onSelect = nil end
+                    if s.type == 'dmv' then def.onSelect = function() dmv(st, s) end end
                     local ok = WC:AddAction(def)
                     if ok then actions[id] = true end
                     -- a fleet garage: drive back to it and put the vehicle away from the seat

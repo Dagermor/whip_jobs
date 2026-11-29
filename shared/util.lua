@@ -24,6 +24,9 @@ ESJ.TYPES = {
       hint = 'DOJ staff: the DOJ tablet (cases, filings, plea offers).' },
     { key = 'pd_office',   label = "Public defender's office", icon = '⚑', ped = true, phase = 4, public = true, doj = true, pedKey = 'pd_office',
       hint = 'Anyone: hire a lawyer or ask for a public defender. DOJ staff: the DOJ tablet.' },
+    -- 0.7.0: the San Andreas DMV (es_mdt 2.6.0 driver licenses): a new license, a new class, renew, replace, the written test
+    { key = 'dmv',         label = 'DMV desk (driver licenses)', icon = '🪪', ped = true, phase = 4, public = true, pedKey = 'dmv',
+      hint = 'Anyone: driver licenses (new, extra class, renew, replace, new address). Needs es_mdt 2.6.0+.' },
 }
 ESJ.TYPE = {}
 for _, t in ipairs(ESJ.TYPES) do ESJ.TYPE[t.key] = t end

@@ -28,6 +28,7 @@ Whip.configPage({
             { key = 'Stations.peds.chambers', type = 'string', maxLen = 48, pattern = '^[%w_]+$', patternWhy = 'a ped model name', label = "Default ped: judge's chambers / bench" },
             { key = 'Stations.peds.da_office', type = 'string', maxLen = 48, pattern = '^[%w_]+$', patternWhy = 'a ped model name', label = "Default ped: DA's office" },
             { key = 'Stations.peds.pd_office', type = 'string', maxLen = 48, pattern = '^[%w_]+$', patternWhy = 'a ped model name', label = "Default ped: public defender's office" },
+            { key = 'Stations.peds.dmv', type = 'string', maxLen = 48, pattern = '^[%w_]+$', patternWhy = 'a ped model name', label = 'Default ped: DMV desk' },
         } },
         { id = 'pay', label = 'Pay', settings = {
             { key = 'Pay.enabled', type = 'bool', label = 'Pay people on duty', help = 'From their department\'s or business\'s own bank account, by rank (set on each one\'s Pay tab).' },

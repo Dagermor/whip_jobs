@@ -14,7 +14,7 @@ It works with **[es_mdt](https://github.com/Dagermor/es_mdt)** (departments, ran
 
 - **Stations** (`/w` → Stations with WHIP developer mode on, or `/departments` → a department → Locations):
   - A station is shared by any departments and businesses, with an optional blip (everyone, members or hidden).
-  - Spots: duty desk, armory, locker room, garage, helipad, boat dock, impound clerk, hospital check-in, and the courthouse (court clerk window, courtroom, judge's chambers / bench, District Attorney's office, public defender's office).
+  - Spots: duty desk, armory, locker room, garage, helipad, boat dock, impound clerk, hospital check-in, and the courthouse (court clerk window, courtroom, judge's chambers / bench, District Attorney's office, public defender's office) and the DMV desk.
   - Placed with WHIP's ghost ped or car (move, turn, **E / A** to place), "use my position", or typed in. "Add the usual spots" adds the standard set for a department type and walks you through placing each one.
   - Default peds by department type (police, sheriff, state, ranger, fire, EMS, DOJ) and per courthouse spot, each changeable from a picture grid or any model name.
   - History, undo, restore deleted stations, export and import.
@@ -25,6 +25,7 @@ It works with **[es_mdt](https://github.com/Dagermor/es_mdt)** (departments, ran
 - **EMS:** wounded (yellow, 3 min, shorter after a headshot; crawl, Call EMS, auto-call after 60 s; first aid kits) and down (red, needs EMS, the same call upgraded to P1). Respawn waits while EMS units are on the call. Examine, treat and revive with a medical bag, medical records, and bills paid into the EMS account. Hospital check-in desk.
 - **Impound clerk:** owners pay es_mdt's impound fees by bank or cash and get their car brought out.
 - **Courthouse:** the clerk window and public defender's office open es_mdt's `/court` portal (court services, pay a fine or fee, lawyers); DOJ staff open the DOJ tablet. No bail.
+- **DMV desk (0.7.0):** opens es_mdt 2.6.0's San Andreas DMV (driver licenses: new, add a class, renew, replace, written test). Open to everyone.
 - **Businesses** (`/business`): player-owned jobs made like `/departments`, with a name, colour and logo (upload with live preview), ranks and pay, staff, and a bank account with a ledger.
 
 ## Requirements

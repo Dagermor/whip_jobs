@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 (2026-11-29)
+
+- **New spot type: DMV** (public, its own ped `a_f_m_business_02`, changeable in `/whip` → Settings → Jobs). It opens es_mdt 2.6.0's San Andreas DMV desk (driver licenses: new, add a class, renew, replace, written test). Place it in any station with the station editor.
+- No other changes.
+
 ## 0.6.0 (2026-11-20)
 
 - **For es_mdt 2.5.0's EMS side** (server exports, read by the MDT): `GetMedical(charId, limit)` (records, open bills, owed), `LastTreatment(charId, days)`, `GetMedicalBills({ status, jobIds, charId, limit })`, `WaiveMedicalBill(billId, by, note)` (logged) and `GetMedicalStats(days, jobIds)` (per medic, per kind).
