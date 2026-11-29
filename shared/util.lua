@@ -14,8 +14,12 @@ ESJ.TYPES = {
     { key = 'impound',  label = 'Impound clerk',          icon = 'Ⓟ', ped = true,  spawns = 'car', phase = 2, public = true, hint = 'Owners pay and get their impounded cars back.' },
     { key = 'hospital', label = 'Hospital check-in',      icon = '✚', ped = true,  phase = 3, public = true, hint = 'Treatment, medical bills, and medical records for EMS.' },
     -- 0.4.0: the DOJ (es_mdt). `doj` = offered first and in the DOJ set; `pedKey` = its own default ped (Config.Stations.peds)
-    { key = 'court_clerk', label = 'Court clerk window',  icon = '⚖', ped = true,  phase = 4, public = true, doj = true, pedKey = 'court_clerk',
-      hint = 'Anyone: court services (cases, payments, petitions) and paying a fine or fee.' },
+    -- 0.7.1: the County Clerk also runs driver licenses (es_mdt 2.6.1+): the clerk window does them, and a "license counter" is an extra one
+    { key = 'court_clerk', label = 'County clerk window', icon = '⚖', ped = true,  phase = 4, public = true, doj = true, pedKey = 'court_clerk',
+      hint = 'Anyone: court services (cases, payments, petitions), paying a fine or fee, and driver licenses.' },
+    -- 0.7.0 "DMV desk" (key kept so placed spots keep working): a County Clerk counter for driver licenses only
+    { key = 'dmv',         label = 'County clerk: license counter', icon = '🪪', ped = true, phase = 4, public = true, doj = true, pedKey = 'dmv',
+      hint = 'Anyone: driver licenses only (new, extra class, renew, replace, new address). The clerk window does these too. Needs es_mdt 2.6.0+.' },
     { key = 'courtroom',   label = 'Courtroom (bailiff)', icon = '🏛', ped = true,  phase = 4, public = true, doj = true, pedKey = 'courtroom',
       hint = 'Anyone: their cases and hearings. DOJ staff: the DOJ tablet.' },
     { key = 'chambers',    label = "Judge's chambers / bench", icon = '🔨', ped = true, phase = 4, doj = true, pedKey = 'chambers',
@@ -24,9 +28,6 @@ ESJ.TYPES = {
       hint = 'DOJ staff: the DOJ tablet (cases, filings, plea offers).' },
     { key = 'pd_office',   label = "Public defender's office", icon = '⚑', ped = true, phase = 4, public = true, doj = true, pedKey = 'pd_office',
       hint = 'Anyone: hire a lawyer or ask for a public defender. DOJ staff: the DOJ tablet.' },
-    -- 0.7.0: the San Andreas DMV (es_mdt 2.6.0 driver licenses): a new license, a new class, renew, replace, the written test
-    { key = 'dmv',         label = 'DMV desk (driver licenses)', icon = '🪪', ped = true, phase = 4, public = true, pedKey = 'dmv',
-      hint = 'Anyone: driver licenses (new, extra class, renew, replace, new address). Needs es_mdt 2.6.0+.' },
 }
 ESJ.TYPE = {}
 for _, t in ipairs(ESJ.TYPES) do ESJ.TYPE[t.key] = t end

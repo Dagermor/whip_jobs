@@ -12,8 +12,8 @@ local WC = Whip.core   -- guarded: false, why while whip_core is not up
 local ICON = { duty = 'timer', armory = 'store', locker = 'bag', garage = 'garage', helipad = 'car', boatdock = 'car',
     impound = 'garage', hospital = 'info', court_clerk = 'info', courtroom = 'info', chambers = 'info', da_office = 'info', pd_office = 'info', dmv = 'info' }
 local VERB = { duty = 'Clock on / off', armory = 'Armory', locker = 'Locker', garage = 'Vehicles', helipad = 'Helicopters',
-    boatdock = 'Boats', impound = 'Impound', hospital = 'Check in', court_clerk = 'Court clerk', courtroom = 'Courtroom',
-    chambers = "Judge's chambers", da_office = "District Attorney", pd_office = 'Public defender', dmv = 'DMV: driver licenses' }
+    boatdock = 'Boats', impound = 'Impound', hospital = 'Check in', court_clerk = 'County clerk', courtroom = 'Courtroom',
+    chambers = "Judge's chambers", da_office = "District Attorney", pd_office = 'Public defender', dmv = 'County clerk: driver licenses' }
 
 local function S() return Config.Stations or {} end
 local function orgNames(st)
@@ -114,11 +114,11 @@ local function portal(o)
     local ok, why = pcall(function() exports.es_mdt:OpenPortal(o) end)
     if not ok then WC:Notify('The court is closed right now', 'error') end
 end
---- 0.7.0: the DMV desk opens es_mdt's DMV screen (es_mdt checks the desk is real and the player is at it)
+--- 0.7.0/0.7.1: the County Clerk's license counter (es_mdt checks the desk is real and the player is at it)
 local function dmv(st, s)
-    if not mdtUp() then return WC:Notify('The DMV is closed (es_mdt is not running)', 'error') end
+    if not mdtUp() then return WC:Notify('Driver licenses are closed (es_mdt is not running)', 'error') end
     local ok = pcall(function() exports.es_mdt:OpenDmv({ station = st.id, spot = s.id }) end)
-    if not ok then WC:Notify('The DMV is closed right now (es_mdt 2.6.0+ is needed)', 'error') end
+    if not ok then WC:Notify('Driver licenses are closed right now (es_mdt 2.6.0+ is needed)', 'error') end
 end
 local function tablet()
     if not mdtUp() then return WC:Notify('The DOJ tablet is not available (es_mdt is not running)', 'error') end
@@ -132,6 +132,7 @@ local function dojOptions(st, s)
         return {
             { id = 'portal', label = 'Court services (cases, payments, petitions)', onSelect = function() portal({ desk = true }) end },
             { id = 'pay', label = 'Pay a fine or fee', onSelect = function() portal({ desk = true, view = 'pay' }) end },
+            { id = 'dl', label = 'Driver licenses (new, renew, replace)', onSelect = function() dmv(st, s) end },   -- 0.7.1
         }
     elseif t == 'courtroom' then
         return {

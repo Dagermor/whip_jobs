@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 (2026-11-29)
+
+- **The County Clerk does driver licenses.** The courthouse "Court clerk window" is now the **County clerk window** and has a "Driver licenses" option (es_mdt 2.6.1's license counter) next to court services and paying a fine.
+- The 0.7.0 "DMV desk" spot type is now **County clerk: license counter** (in the Courthouse group of the station editor), for an extra licenses-only counter. Placed spots keep working; nothing to move.
+
 ## 0.7.0 (2026-11-29)
 
 - **New spot type: DMV** (public, its own ped `a_f_m_business_02`, changeable in `/whip` → Settings → Jobs). It opens es_mdt 2.6.0's San Andreas DMV desk (driver licenses: new, add a class, renew, replace, written test). Place it in any station with the station editor.

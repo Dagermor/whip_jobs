@@ -22,7 +22,7 @@ Config.Stations = {
         -- 0.4.0: DOJ spots get their own (any department's spot of that type)
         court_clerk = 'a_f_y_business_01', courtroom = 's_m_m_highsec_01', chambers = 'a_m_m_business_01',
         da_office = 'a_f_y_business_02', pd_office = 'a_m_y_business_02',
-        dmv = 'a_f_m_business_02',           -- 0.7.0: the DMV desk
+        dmv = 'a_f_m_business_02',           -- the County Clerk's license counter (0.7.0 "DMV desk")
     },
     -- The ped list in the editor (any other model can be typed in)
     pedList = {
