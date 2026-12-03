@@ -1,4 +1,4 @@
--- whip_jobs: our tables (whip_core EnsureTable: made once, migrations recorded).
+-- es_jobs: our tables (whip_core EnsureTable: made once, migrations recorded).
 ESJ = ESJ or {}
 
 local TABLES = {

@@ -1,11 +1,14 @@
--- whip_jobs (es_jobs before 0.5.0; its tables keep the es_jobs_ names): the job pack. Stations (shared by departments), their peds and spots, pay by rank,
+-- es_jobs (named whip_jobs from 0.5.0 to 0.7.2; tables keep the es_jobs_ names; item IDs stay whip_jobs_*): the job pack. Stations (shared by departments), their peds and spots, pay by rank,
 -- the armory, the fleet garage and lockers, and businesses. Stations are made in the admin menu (/w -> Stations) or Departments -> Locations, businesses with /business:
 -- they live in the database, not here. Everything below is a default; /whip > Settings > Jobs changes it live.
 Config = Config or {}
 
+Config.Test = Config.Test or {}
+Config.Test.enabled = false
+
 Config.BusinessCommand = 'business'     -- opens Businesses (owners and managers; admins see them all)
-Config.AdminAce = 'whip_jobs.admin'       -- may edit every station and business (server.cfg add_ace); WHIP admins always may
-                                          -- (the old es_jobs.admin ace still works too)
+Config.AdminAce = 'es_jobs.admin'       -- may edit every station and business (server.cfg add_ace); WHIP admins always may
+                                          -- (whip_jobs.admin from 0.5.0–0.7.2 still works too)
 
 Config.Stations = {
     pedDistance = 45.0,                  -- metres: a station's peds appear within this, and go past it + 10

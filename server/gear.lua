@@ -1,4 +1,4 @@
--- whip_jobs: what a station's spots do. Duty (clock on and off), the armory (equipment by rank, free, logged), the fleet
+-- es_jobs: what a station's spots do. Duty (clock on and off), the armory (equipment by rank, free, logged), the fleet
 -- (garage / helipad / boat dock: a temporary vehicle by rank, one each, back at a garage or gone at clock off) and the
 -- personal locker. Every action checks, here: the spot exists, they stand at it, and they belong (and, for gear, are on
 -- duty) at one of the station's departments or businesses.
@@ -59,6 +59,18 @@ local function itemInfo(key)
     return def.name or def.label or key, def.img or def.imageUrl
 end
 
+-- 0.7.2: the department a fleet list is for (es_fleet gives EMS its ambulances, everyone else the police cars)
+local function fleetOrg(st, me)
+    local o = me and me.dutyJob and ESJ.orgByJob(me.dutyJob)
+    if not o then
+        local mine = {}
+        for _, j in ipairs(me and me.jobs or {}) do mine[j.jobId] = true end
+        for _, j in ipairs(st and st.jobs or {}) do if mine[j] then o = ESJ.orgByJob(j) if o then break end end end
+        if not o and st and st.jobs and st.jobs[1] then o = ESJ.orgByJob(st.jobs[1]) end
+    end
+    return o and { type = o.type, key = o.key, short = o.short, name = o.name, kind = o.kind } or nil
+end
+
 -- ---------------------------------------------------------------- open a spot
 local function openSpot(source, d)
     local s, st = ESJ.spot(d.station, d.spot)
@@ -88,10 +100,15 @@ local function openSpot(source, d)
     elseif ESJ.TYPE[s.type] and ESJ.TYPE[s.type].fleet then
         out.vehicles = {}
         local cat = WC:GetVehicleCatalog() or {}
-        for _, v in ipairs(s.vehicles or {}) do
+        local list = s.vehicles or {}
+        if #list == 0 and GetResourceState('es_fleet') == 'started' then
+            local ok, def = pcall(function() return exports.es_fleet:FleetDefaults(s.type, fleetOrg(st, me)) end)
+            if ok and type(def) == 'table' then list = def end
+        end
+        for _, v in ipairs(list) do
             local c = cat[v.model] or cat[v.model:lower()] or {}
-            out.vehicles[#out.vehicles + 1] = { model = v.model, label = v.label, min = v.min, img = c.image or false,
-                class = c.class, allowed = me.anyDuty and me.level >= v.min }
+            out.vehicles[#out.vehicles + 1] = { model = v.model, label = v.label or c.name or v.model, min = v.min or 0, img = c.image or false,
+                class = c.class, allowed = me.anyDuty and me.level >= (v.min or 0) }
         end
         local f = cid and fleet[cid]
         out.mine = f and { label = f.label, plate = f.plate } or false
@@ -196,8 +213,13 @@ local function fleetTake(source, d)
     local s, st, me = at(source, d, true, 6.0)
     if not s then return false, st end
     if not (ESJ.TYPE[s.type] and ESJ.TYPE[s.type].fleet) then return false, 'No vehicles here' end
+    local list = s.vehicles or {}
+    if #list == 0 and GetResourceState('es_fleet') == 'started' then
+        local ok, def = pcall(function() return exports.es_fleet:FleetDefaults(s.type, fleetOrg(st, me)) end)
+        if ok and type(def) == 'table' then list = def end
+    end
     local v
-    for _, x in ipairs(s.vehicles or {}) do if x.model == d.model then v = x end end
+    for _, x in ipairs(list) do if x.model == d.model then v = x end end
     if not v then return false, 'This garage does not have that' end
     if me.level < v.min then return false, 'Your rank cannot take that' end
     local cid = WC:GetCharId(source)
@@ -209,13 +231,18 @@ local function fleetTake(source, d)
     local plate = ((o and o.short or 'FLEET'):gsub('[^%w]', ''):upper():sub(1, 4)) .. tostring(math.random(1000, 9999))
     local mins = (Config.Gear or {}).fleetDespawnMinutes or 0
     local id, why = WC:SpawnTempVehicle(v.model, { x = p.x, y = p.y, z = p.z, heading = p.h }, { forSource = source, giveKey = true,
-        plate = plate:sub(1, 8), tag = 'whip_jobs_fleet', locked = false, idleDespawn = true, secure = true,
+        plate = plate:sub(1, 8), tag = 'es_jobs_fleet', locked = false, idleDespawn = true, secure = true,
         despawnAfter = mins > 0 and mins * 60 or nil })
     if not id then return false, why or 'It could not be brought out' end
     fleet[cid] = { vehicleId = id, jobId = me.dutyJob, model = v.model, label = v.label, plate = plate, station = st.id }
     byVeh[id] = cid
-    WC:LogActivity(source, 'whip_jobs_fleet', { detail = ('%s %s (%s) at %s'):format(o and o.short or '', v.label, plate, st.name) })
-    TriggerClientEvent('whip_jobs:client:fleetOut', source, { x = p.x, y = p.y, z = p.z, livery = v.livery, plate = plate })
+    WC:LogActivity(source, 'es_jobs_fleet', { detail = ('%s %s (%s) at %s'):format(o and o.short or '', v.label, plate, st.name) })
+    local livLabel
+    if (not v.livery or v.livery < 0) and GetResourceState('es_fleet') == 'started' then
+        local ok, lab = pcall(function() return exports.es_fleet:LiveryFor(o) end)
+        if ok and type(lab) == 'string' then livLabel = lab end
+    end
+    TriggerClientEvent('es_jobs:client:fleetOut', source, { x = p.x, y = p.y, z = p.z, livery = v.livery, liveryLabel = livLabel, slicktop = v.slicktop and true or nil, plate = plate })
     return { plate = plate, label = v.label }
 end
 
@@ -283,13 +310,13 @@ end
 function ESJ.fleetOf(cid) return fleet[cid] end
 
 function ESJ.registerGear(cb)
-    cb('whip_jobs:spot:open', 400, function(source, d) return openSpot(source, d) end)
-    cb('whip_jobs:duty', 1200, function(source, d) return duty(source, d) end)
-    cb('whip_jobs:armory:take', 350, function(source, d) return armoryTake(source, d) end)
-    cb('whip_jobs:armory:return', 350, function(source, d) return armoryReturn(source, d) end)
-    cb('whip_jobs:fleet:take', 2500, function(source, d) return fleetTake(source, d) end)
-    cb('whip_jobs:fleet:return', 1500, function(source, d) return fleetReturn(source, d) end)
-    cb('whip_jobs:locker:open', 1000, function(source, d) return lockerOpen(source, d) end)
+    cb('es_jobs:spot:open', 400, function(source, d) return openSpot(source, d) end)
+    cb('es_jobs:duty', 1200, function(source, d) return duty(source, d) end)
+    cb('es_jobs:armory:take', 350, function(source, d) return armoryTake(source, d) end)
+    cb('es_jobs:armory:return', 350, function(source, d) return armoryReturn(source, d) end)
+    cb('es_jobs:fleet:take', 2500, function(source, d) return fleetTake(source, d) end)
+    cb('es_jobs:fleet:return', 1500, function(source, d) return fleetReturn(source, d) end)
+    cb('es_jobs:locker:open', 1000, function(source, d) return lockerOpen(source, d) end)
 end
 
 AddEventHandler('onResourceStop', function(r)

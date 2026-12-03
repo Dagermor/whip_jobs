@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0 (2026-12-03)
+
+- **Renamed whip_jobs → es_jobs** (resource folder, fxmanifest name, exports, callbacks, events, action group, log keys, print prefix, admin ace). This pack was named whip_jobs from 0.5.0 to 0.7.2; the name is es_jobs again.
+- Data is kept: database tables stay `es_jobs_*`. Item IDs stay `whip_jobs_breathalyzer`, `whip_jobs_drug_test`, `whip_jobs_spike_strip`, `whip_jobs_first_aid` and `whip_jobs_medbag` so existing inventories are not broken.
+- Settings saved under `/whip` → Settings → Jobs move with one SQL update of `whip_settings.owner` from `whip_jobs` to `es_jobs` (see README).
+- `es_jobs.admin` is the ace; `whip_jobs.admin` still works.
+- A thin `whip_jobs` shim ships alongside this pack and forwards the same server and client exports, so leftover `exports.whip_jobs` and `GetResourceState('whip_jobs')` callers keep working mid-switch. es_jobs also `provide 'whip_jobs'` for leftover `dependency 'whip_jobs'` lines. It refuses to start next to a full (non-shim) whip_jobs pack.
+- Callers should use es_bridge `ES.JobsPack` (GetBusinesses, RecordIncome). es_bridge, es_business, es_market, es_crafting and es_fleet are updated in this ship.
+- Depends on es_bridge. `Config.Test.enabled = false`.
+- Includes the 0.7.2 live behavior (es_fleet FleetDefaults / LiveryFor for police and EMS garage spawns) that was not written up in this file at the time.
+
+## 0.7.2 (2026-11-30)
+
+- Fleet garage defaults and liveries come from es_fleet when that resource is started (`FleetDefaults`, `LiveryFor`), so EMS get ambulances and police get their cars.
+
+
 ## 0.7.1 (2026-11-29)
 
 - **The County Clerk does driver licenses.** The courthouse "Court clerk window" is now the **County clerk window** and has a "Driver licenses" option (es_mdt 2.6.1's license counter) next to court services and paying a fine.
@@ -13,12 +29,12 @@
 ## 0.6.0 (2026-11-20)
 
 - **For es_mdt 2.5.0's EMS side** (server exports, read by the MDT): `GetMedical(charId, limit)` (records, open bills, owed), `LastTreatment(charId, days)`, `GetMedicalBills({ status, jobIds, charId, limit })`, `WaiveMedicalBill(billId, by, note)` (logged) and `GetMedicalStats(days, jobIds)` (per medic, per kind).
-- es_mdt decides who may see or waive; whip_jobs only reads and writes its own tables. No other changes.
+- es_mdt decides who may see or waive; es_jobs only reads and writes its own tables. No other changes.
 
 ## 0.5.0 (2026-11-20)
 
 - **Renamed es_jobs → whip_jobs** (resource, repository, exports, callbacks, events, page, commands' ace, docs). A community resource, not an official WHIPFX one.
-- Data is kept: the database tables keep their `es_jobs_` names, and personal lockers keep their containers. Saved settings move with one SQL line (README → Upgrading from es_jobs).
+- Data is kept: the database tables keep their `es_jobs_` names, and personal lockers keep their containers. Saved settings move with one SQL line (then README → Upgrading from es_jobs).
 - The `es_jobs.admin` ace still works next to the new `whip_jobs.admin`.
 - Items are now `whip_jobs_*` (breathalyzer, drug test, spike strip, first aid, medical bag); the names are in `config.lua`.
 - whip_jobs will not start while the old es_jobs is still running.

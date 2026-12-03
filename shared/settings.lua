@@ -1,4 +1,4 @@
--- whip_jobs: /whip > Settings > Jobs (Whip.configPage). config.lua stays the defaults; what an admin saves here is written
+-- es_jobs: /whip > Settings > Jobs (Whip.configPage). config.lua stays the defaults; what an admin saves here is written
 -- over Config on both sides at start and the moment it changes. Stations and businesses themselves are made in game.
 if not (Whip and Whip.configPage) then return end
 
@@ -56,7 +56,7 @@ Whip.configPage({
             { key = 'Business.ped', type = 'string', maxLen = 48, pattern = '^[%w_]+$', patternWhy = 'a ped model name', label = 'Default ped at a business spot' },
         } },
         { id = 'ems', label = 'EMS: wounded and down', settings = {
-            { key = 'EMS.enabled', type = 'bool', label = 'Wounded and down states (whip_jobs EMS)', help = 'Off: WHIP\'s plain death screen, and es_mdt\'s own "person down" alert.' },
+            { key = 'EMS.enabled', type = 'bool', label = 'Wounded and down states (es_jobs EMS)', help = 'Off: WHIP\'s plain death screen, and es_mdt\'s own "person down" alert.' },
             { key = 'EMS.wounded.seconds', type = 'int', min = 30, max = 900, unit = 's', label = 'Wounded for', shownWhen = on('EMS.enabled') },
             { key = 'EMS.wounded.headshotSeconds', type = 'int', min = 10, max = 900, unit = 's', label = 'Wounded for, after a headshot', shownWhen = on('EMS.enabled') },
             { key = 'EMS.wounded.headshotDown', type = 'bool', label = 'A headshot puts you straight down', shownWhen = on('EMS.enabled') },
@@ -68,6 +68,17 @@ Whip.configPage({
             { key = 'EMS.bills.desk', type = 'int', min = 0, max = 100000, label = 'Bill: treated at the hospital desk', shownWhen = on('EMS.enabled') },
             { key = 'EMS.desk.staffedAt', type = 'int', min = 0, max = 20, label = 'EMS on duty before the desk calls them instead', shownWhen = on('EMS.enabled'),
               help = '0: the desk always treats you itself.' },
+            -- 0.7.2: the rest of the EMS numbers
+            { key = 'EMS.wounded.health', type = 'int', min = 101, max = 200, label = 'Health while wounded (100 = dead, 200 = full)', shownWhen = on('EMS.enabled') },
+            { key = 'EMS.wounded.crawlSpeed', type = 'number', min = 0.2, max = 2, step = 0.1, label = 'Crawl speed while wounded', shownWhen = on('EMS.enabled') },
+            { key = 'EMS.calls.woundedPriority', type = 'int', min = 1, max = 5, label = 'Wounded call priority (1 = highest)', shownWhen = on('EMS.enabled') },
+            { key = 'EMS.calls.downPriority', type = 'int', min = 1, max = 5, label = 'Down call priority', shownWhen = on('EMS.enabled') },
+            { key = 'EMS.calls.downCritical', type = 'bool', label = "Down calls go in es_mdt's critical tier", shownWhen = on('EMS.enabled') },
+            { key = 'EMS.firstAid.seconds', type = 'int', min = 1, max = 8, unit = 's', label = 'First aid kit: time to help someone up', shownWhen = on('EMS.enabled') },
+            { key = 'EMS.firstAid.health', type = 'int', min = 101, max = 200, label = 'First aid kit: health after', shownWhen = on('EMS.enabled') },
+            { key = 'EMS.treat.seconds', type = 'int', min = 1, max = 8, unit = 's', label = 'EMS: time to treat', shownWhen = on('EMS.enabled') },
+            { key = 'EMS.treat.revive', type = 'int', min = 1, max = 8, unit = 's', label = 'EMS: time to revive', shownWhen = on('EMS.enabled') },
+            { key = 'EMS.desk.seconds', type = 'int', min = 1, max = 8, unit = 's', label = 'Hospital desk: time to treat', shownWhen = on('EMS.enabled') },
         } },
         { id = 'start', label = 'Commands (restart)', settings = {
             restart({ key = 'BusinessCommand', type = 'string', maxLen = 32, pattern = '^[%w_]+$', patternWhy = 'a command name', label = 'Businesses command' }),

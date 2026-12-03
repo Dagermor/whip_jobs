@@ -1,20 +1,24 @@
--- whip_jobs (named es_jobs before 0.5.0): the job pack for WHIP. A community resource, not an official WHIPFX one. Stations shared by departments and businesses (peds, duty, armory, fleet garage,
+-- es_jobs (named whip_jobs from 0.5.0 to 0.7.2): the job pack for WHIP. A community resource, not an official WHIPFX one. Stations shared by departments and businesses (peds, duty, armory, fleet garage,
 -- lockers), pay by rank from each job's own bank account, and player-owned businesses made like /departments.
 -- Works with es_mdt (departments, ranks, dispatch, fines and impound money) and es_jail (cuffs); neither is required.
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
-name 'whip_jobs'
+name 'es_jobs'
 description 'Job pack for WHIP: stations, peds, duty, armory, fleet, uniforms, police tools, impound clerk, EMS (wounded/down, hospital, medical records), pay by rank, businesses'
 author 'Rob'
-version '0.7.1'
+version '0.8.0'
 whip_requires '1.0'
 
-dependencies { 'oxmysql', 'whip_core' }   -- optional: es_mdt (departments), es_jail (cuffs), whip_phone
+provide 'whip_jobs'   -- so leftover dependency 'whip_jobs' lines still start this pack after the shim is gone
+
+dependencies { 'oxmysql', 'whip_core', 'es_bridge' }   -- optional: es_mdt (departments), es_jail (cuffs), whip_phone
+-- The thin whip_jobs resource is a compat shim only. Do not ensure a full old pack next to this one.
 
 shared_scripts {
     '@whip_core/lib/satellite.lua',
+    '@es_bridge/lib/bridge.lua',
     'config.lua',
     'shared/settings.lua',      -- /whip > Settings > Jobs
     'shared/util.lua',
@@ -37,7 +41,7 @@ server_scripts {
 }
 
 client_scripts {
-    'client/pad.lua',           -- controller support for every whip_jobs screen
+    'client/pad.lua',           -- controller support for every es_jobs screen
     'client/main.lua',          -- the screen (NUI) and its callbacks
     'client/stations.lua',      -- peds, prompts and blips near the player
     'client/editor.lua',        -- placing: ghost peds and cars, use my position, teleport, ped pictures
